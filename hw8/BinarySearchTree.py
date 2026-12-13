@@ -7,6 +7,7 @@ class BinarySearchTree:
             self.parent = None
             self.left = None
             self.right = None
+            self.size = 1       
 
         def num_children(self):
             count = 0
@@ -34,7 +35,6 @@ class BinarySearchTree:
         return len(self) == 0
 
 
-    # returns node with data, or None if not found
     def find_node(self, data):
         curr = self.root
         while (curr is not None):
@@ -42,12 +42,10 @@ class BinarySearchTree:
                 return curr
             elif (curr.data > data):
                 curr = curr.left
-            else:  # (curr.data < data)
+            else:  
                 curr = curr.right
         return None
 
-
-    # raises ValueError if data already in the tree
     def insert(self, data):
         new_node = BinarySearchTree.Node(data)
         if (self.is_empty()):
@@ -69,11 +67,13 @@ class BinarySearchTree:
             else:
                 parent.right = new_node
             new_node.parent = parent
+            ancestor = parent
+            while (ancestor is not None):
+                ancestor.size += 1
+                ancestor = ancestor.parent
             self.n += 1
         return new_node
 
-
-    # assumes node is in tree + returns data stored
     def delete_node(self, node_to_delete):
         data = node_to_delete.data
         num_children = node_to_delete.num_children()
@@ -87,6 +87,7 @@ class BinarySearchTree:
                     parent.left = None
                 else:
                     parent.right = None
+                self.decrease_sizes(parent)
 
             node_to_delete.disconnect()
             self.n -= 1
@@ -105,18 +106,40 @@ class BinarySearchTree:
             else:
                 parent.right = child
             child.parent = parent
+            self.decrease_sizes(parent)
 
             node_to_delete.disconnect()
             self.n -= 1
 
-        else:  # num_children == 2
+        else:  
             max_of_left = self.subtree_max(node_to_delete.left)
             node_to_delete.data = max_of_left.data
             self.delete_node(max_of_left)
 
         return data
 
-    # assumes non empty subtree
+    def decrease_sizes(self, node):
+        while (node is not None):
+            node.size -= 1
+            node = node.parent
+
+    def get_ith_smallest(self, i):
+        if (i < 1 or i > len(self)):
+            raise IndexError("invalid index")
+        curr = self.root
+        while (curr is not None):
+            if (curr.left is not None):
+                left_size = curr.left.size
+            else:
+                left_size = 0
+            if (i == left_size + 1):
+                return curr.data
+            elif (i <= left_size):
+                curr = curr.left
+            else:
+                i -= left_size + 1
+                curr = curr.right
+
     def subtree_max(self, curr_root):
         node = curr_root
         while (node.right is not None):
@@ -139,8 +162,3 @@ class BinarySearchTree:
     def __iter__(self):
         for node in self.inorder():
             yield node.data
-
-
-
-
-
